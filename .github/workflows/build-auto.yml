@@ -268,9 +268,18 @@ jobs:
             *)    : ;;
           esac
 
+          # This tree versions symbols with gendwarfksyms, which reads DWARF.
+          # Without full debug info the build stops with:
+          #   error: gendwarfksyms: process_module: dwarf_get_units failed:
+          #   no debugging information?
+          # gendwarfksyms does not support reduced or split DWARF either.
+          ./scripts/config --file out/.config \
+            -e DEBUG_INFO -e DEBUG_INFO_DWARF5 \
+            -d DEBUG_INFO_REDUCED -d DEBUG_INFO_SPLIT
+
           make LLVM=1 ARCH=arm64 O=out olddefconfig
           echo "--- result ---"
-          grep -E "CONFIG_(CFG80211=|MAC80211=|MT76|RT2X00|RT2800|ATH9K|RTL8XXXU|DEBUG_INFO_BTF|LTO_CLANG)" out/.config || true
+          grep -E "CONFIG_(CFG80211=|MAC80211=|MT76|RT2X00|RT2800|ATH9K|RTL8XXXU|DEBUG_INFO|GENDWARFKSYMS|GENKSYMS|LTO_CLANG)" out/.config || true
 
       - name: Prepare kernel for external modules
         working-directory: ks
